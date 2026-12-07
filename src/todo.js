@@ -1,5 +1,5 @@
 /**
- * In-memory TODO list. Persistence lives in store.js so this class stays easy to test.
+ * Pure TODO list logic with no Vue or browser APIs, so it stays easy to unit test.
  */
 export class TodoList {
   constructor(items = []) {
@@ -18,11 +18,9 @@ export class TodoList {
     return item;
   }
 
-  complete(id) {
-    const item = this.items.find(i => i.id === id);
-    if (item) {
-      item.done = true;
-    }
+  toggle(id) {
+    const item = this.find(id);
+    item.done = !item.done;
     return item;
   }
 
@@ -34,9 +32,22 @@ export class TodoList {
     return this.items.splice(index, 1)[0];
   }
 
+  find(id) {
+    const item = this.items.find(i => i.id === id);
+    if (!item) {
+      throw new Error(`Task ${id} not found.`);
+    }
+    return item;
+  }
+
   list({ status = 'all' } = {}) {
     if (status === 'open') return this.items.filter(i => !i.done);
     if (status === 'done') return this.items.filter(i => i.done);
     return [...this.items];
+  }
+
+  /** Number of tasks still to do, shown as "N items left" in the footer. */
+  remaining() {
+    return this.items.length;
   }
 }

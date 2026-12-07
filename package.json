@@ -1,13 +1,27 @@
 {
   "name": "copilot-sandbox",
   "version": "0.1.0",
-  "description": "A tiny TODO list used to practice GitHub Copilot cloud agent.",
+  "private": true,
+  "description": "A tiny Vue TODO app used to practice GitHub Copilot cloud agent.",
   "type": "module",
-  "bin": { "todo": "src/cli.js" },
   "scripts": {
-    "test": "node --test",
-    "start": "node src/cli.js"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
   },
-  "engines": { "node": ">=20" },
-  "license": "MIT"
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
 }

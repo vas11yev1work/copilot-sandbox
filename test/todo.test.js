@@ -1,39 +1,36 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { describe, expect, test } from 'vitest';
 import { TodoList } from '../src/todo.js';
 
-test('add creates an open task with a trimmed title', () => {
-  const list = new TodoList();
-  const item = list.add('  buy milk  ');
-  assert.deepEqual(item, { id: 1, title: 'buy milk', done: false });
-});
+describe('TodoList', () => {
+  test('add creates an open task with a trimmed title', () => {
+    const list = new TodoList();
+    expect(list.add('  buy milk  ')).toEqual({ id: 1, title: 'buy milk', done: false });
+  });
 
-test('add rejects an empty title', () => {
-  assert.throws(() => new TodoList().add('   '), /must not be empty/);
-});
+  test('add rejects an empty title', () => {
+    expect(() => new TodoList().add('   ')).toThrow(/must not be empty/);
+  });
 
-test('complete marks a task as done', () => {
-  const list = new TodoList();
-  list.add('write tests');
-  list.complete(1);
-  assert.equal(list.list({ status: 'done' }).length, 1);
-});
+  test('toggle flips done', () => {
+    const list = new TodoList();
+    list.add('write tests');
+    expect(list.toggle(1).done).toBe(true);
+    expect(list.toggle(1).done).toBe(false);
+  });
 
-test('remove deletes a task and ids are not reused', () => {
-  const list = new TodoList();
-  list.add('a');
-  list.add('b');
-  list.remove(2);
-  assert.equal(list.add('c').id, 3);
-});
+  test('remove deletes a task and ids are not reused', () => {
+    const list = new TodoList();
+    list.add('a');
+    list.add('b');
+    list.remove(2);
+    expect(list.add('c').id).toBe(3);
+  });
 
-test('list filters by status', () => {
-  const list = new TodoList();
-  list.add('open one');
-  list.add('closed one');
-  list.complete(2);
-  assert.deepEqual(
-    list.list({ status: 'open' }).map(i => i.title),
-    ['open one'],
-  );
+  test('list filters by status', () => {
+    const list = new TodoList();
+    list.add('open one');
+    list.add('closed one');
+    list.toggle(2);
+    expect(list.list({ status: 'open' }).map(i => i.title)).toEqual(['open one']);
+  });
 });

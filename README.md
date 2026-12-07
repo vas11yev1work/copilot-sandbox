@@ -1,30 +1,24 @@
 # copilot-sandbox
 
-A tiny command-line TODO list. It exists to practice GitHub Copilot cloud agent: research and plan in the Agents tab, assign issues, review agent pull requests.
+A tiny TODO web app built with Vue 3 and Vite. It exists to practice GitHub Copilot cloud agent: research and plan in the Agents tab, assign issues, review agent pull requests.
 
-## Usage
+## Run it
 
-Requires Node.js 20 or newer. There are no dependencies.
-
-```sh
-node src/cli.js add Buy milk
-node src/cli.js ls
-node src/cli.js done 1
-node src/cli.js ls open
-node src/cli.js rm 1
-```
-
-Tasks are saved to `todos.json` in the current folder.
-
-## Tests
+Requires Node.js 20 or newer.
 
 ```sh
-npm test
+npm install
+npm run dev      # opens the app at http://localhost:5173
+npm test         # unit and component tests (Vitest)
+npm run build    # production build into dist/
 ```
+
+Tasks are kept in the browser's `localStorage`.
 
 ## Layout
 
-- `src/todo.js`: the `TodoList` class (add, complete, remove, list).
-- `src/store.js`: loads and saves the list as JSON.
-- `src/cli.js`: the command-line interface.
-- `test/`: tests run with the built-in `node:test` runner.
+- `src/todo.js`: the `TodoList` class with all list logic (add, toggle, remove, list, remaining). No Vue inside, so it is easy to test.
+- `src/storage.js`: loads and saves the list in `localStorage`.
+- `src/App.vue`: the page: form, list, filters (all, open, done) and the "items left" counter.
+- `src/components/`: `TodoForm.vue` and `TodoItem.vue`.
+- `test/`: Vitest tests for the logic and the app.
