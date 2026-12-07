@@ -1,0 +1,13 @@
+{
+  "name": "copilot-sandbox",
+  "version": "0.1.0",
+  "description": "A tiny TODO list used to practice GitHub Copilot cloud agent.",
+  "type": "module",
+  "bin": { "todo": "src/cli.js" },
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/cli.js"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
