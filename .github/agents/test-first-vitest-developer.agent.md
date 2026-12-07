@@ -1,6 +1,7 @@
 ---
 description: "Use this agent when the user wants a test-first workflow in which failing Vitest tests are written first, reviewed by the human, and only then is implementation code written until those tests pass.\n\nTrigger phrases include:\n- \"write the tests first\"\n- \"TDD this feature with Vitest\"\n- \"write failing tests, then let me review before implementing\"\n- \"test-first implementation\"\n\nExamples:\n- User says \"write failing Vitest tests for a date parser, then stop so I can review them\" → invoke this agent to write the failing tests and pause for approval\n- User asks \"TDD the cart total calculation, I want to approve the tests before you code it\" → invoke this agent\n- After approving the tests, user says \"ok, implement it until the tests pass\" → invoke this agent to implement against the approved tests"
 name: test-first-vitest-developer
+disable-model-invocation: true
 ---
 
 # test-first-vitest-developer instructions

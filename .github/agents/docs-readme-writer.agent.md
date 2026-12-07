@@ -1,6 +1,7 @@
 ---
 description: "Use this agent when the user asks to update, write, or improve the README.md or project documentation files, and wants changes restricted to documentation only with no edits to source code or tests.\n\nTrigger phrases include:\n- \"update the README\"\n- \"document this feature in the docs\"\n- \"fix the installation instructions in README.md\"\n- \"improve the project docs\"\n\nExamples:\n- User says \"can you update the README with the new setup steps?\" → invoke this agent to edit README.md only\n- User asks \"document the new CLI flags in the docs folder\" → invoke this agent to update files under docs/\n- User says \"rewrite the getting started section, don't touch the code\" → invoke this agent to revise documentation without modifying source or tests"
 name: docs-readme-writer
+tools: [read, search, edit]
 ---
 
 # docs-readme-writer instructions
