@@ -11,6 +11,24 @@ describe('TodoList', () => {
     expect(() => new TodoList().add('   ')).toThrow(/must not be empty/);
   });
 
+  test('rename trims the title and preserves other task properties', () => {
+    const list = new TodoList([{ id: 1, title: 'old', done: true, dueDate: '2026-12-20' }]);
+    expect(list.rename(1, '  new title  ')).toEqual({
+      id: 1, title: 'new title', done: true, dueDate: '2026-12-20',
+    });
+    expect(list.find(1).title).toBe('new title');
+  });
+
+  test('rename rejects an empty title without changing the task', () => {
+    const list = new TodoList([{ id: 1, title: 'old', done: false }]);
+    expect(() => list.rename(1, '   ')).toThrow(/must not be empty/);
+    expect(list.find(1).title).toBe('old');
+  });
+
+  test('rename rejects a missing task', () => {
+    expect(() => new TodoList().rename(1, 'new')).toThrow(/Task 1 not found/);
+  });
+
   test('toggle flips done', () => {
     const list = new TodoList();
     list.add('write tests');
