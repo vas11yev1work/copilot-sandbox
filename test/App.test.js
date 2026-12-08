@@ -13,6 +13,14 @@ test('adds a task from the form', async () => {
   expect(wrapper.findAll('li').map(li => li.text())).toEqual([expect.stringContaining('Buy milk')]);
 });
 
+test('clicking a task title toggles the task', async () => {
+  saveItems([{ id: 1, title: 'old', done: false }]);
+  const wrapper = mount(App, { attachTo: document.body });
+  await wrapper.get('li label span').trigger('click');
+  expect(wrapper.get('input[type="checkbox"]').element.checked).toBe(true);
+  wrapper.unmount();
+});
+
 test('double-clicking a task title opens a focused editor without toggling the task', async () => {
   saveItems([{ id: 1, title: 'old', done: false }]);
   const wrapper = mount(App, { attachTo: document.body });
@@ -26,6 +34,33 @@ test('double-clicking a task title opens a focused editor without toggling the t
   expect(document.activeElement).toBe(input.element);
   expect(wrapper.get('input[type="checkbox"]').element.checked).toBe(false);
   wrapper.unmount();
+});
+
+test('losing focus saves the edited title and persists it', async () => {
+  saveItems([{ id: 1, title: 'old', done: false }]);
+  const wrapper = mount(App, { attachTo: document.body });
+  await wrapper.get('li label span').trigger('dblclick');
+  const input = wrapper.get('input[aria-label="Edit task title"]');
+  await input.setValue('  new title  ');
+  wrapper.get('input[aria-label="New task"]').element.focus();
+  await wrapper.vm.$nextTick();
+
+  expect(wrapper.get('li label span').text()).toBe('new title');
+  expect(wrapper.find('input[aria-label="Edit task title"]').exists()).toBe(false);
+  expect(JSON.parse(localStorage.getItem('copilot-sandbox.todos'))[0].title).toBe('new title');
+  wrapper.unmount();
+});
+
+test('losing focus with a blank title keeps the old title', async () => {
+  saveItems([{ id: 1, title: 'old', done: false }]);
+  const wrapper = mount(App);
+  await wrapper.get('li label span').trigger('dblclick');
+  const input = wrapper.get('input[aria-label="Edit task title"]');
+  await input.setValue('   ');
+  await input.trigger('blur');
+
+  expect(wrapper.get('li label span').text()).toBe('old');
+  expect(JSON.parse(localStorage.getItem('copilot-sandbox.todos'))[0].title).toBe('old');
 });
 
 test('Enter saves the edited title and persists it', async () => {

@@ -26,10 +26,10 @@ function saveTitle() {
     <div class="item-content">
       <label>
         <input type="checkbox" :checked="item.done" @change="$emit('toggle', item.id)" />
-        <span v-if="!editing" @click.prevent @dblclick.prevent="startEditing">{{ item.title }}</span>
+        <span v-if="!editing" @dblclick.prevent="startEditing">{{ item.title }}</span>
       </label>
       <input v-if="editing" ref="editInput" v-model="title" class="edit-title" aria-label="Edit task title"
-        @keydown.enter.prevent="saveTitle" @keydown.esc.prevent="editing = false" />
+        @blur="saveTitle" @keydown.enter.prevent="saveTitle" @keydown.esc.prevent="editing = false" />
       <time v-if="item.dueDate" :datetime="item.dueDate">· due {{ formatDueDate(item.dueDate) }}<template v-if="isOverdue(item)"> (overdue)</template></time>
     </div>
     <button class="remove" :aria-label="`Remove ${item.title}`" @click="$emit('remove', item.id)">✕</button>
