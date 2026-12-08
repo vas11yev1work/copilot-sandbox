@@ -17,6 +17,22 @@ function isWorkflowPath(value, cwd) {
   return resolved === workflows || resolved.startsWith(workflows + path.sep);
 }
 
+function canonicalPath(value) {
+  let current = path.resolve(value);
+  const suffix = [];
+  while (!fs.existsSync(current)) {
+    const parent = path.dirname(current);
+    if (parent === current) return current;
+    suffix.unshift(path.basename(current));
+    current = parent;
+  }
+  try {
+    return path.join(fs.realpathSync.native(current), ...suffix);
+  } catch {
+    return path.join(current, ...suffix);
+  }
+}
+
 function pathsInEdit(value, cwd) {
   if (!value || typeof value !== "object") return false;
   if (Array.isArray(value)) return value.some(item => pathsInEdit(item, cwd));
@@ -77,7 +93,7 @@ function checkCommand(command, cwd) {
 let reason = "";
 try {
   const input = JSON.parse(fs.readFileSync(0, "utf8"));
-  const cwd = typeof input.cwd === "string" ? path.resolve(root, input.cwd) : root;
+  const cwd = typeof input.cwd === "string" ? canonicalPath(path.resolve(root, input.cwd)) : root;
   let args = input.toolArgs;
   if (typeof args === "string") {
     args = args.trimStart().startsWith("*** Begin Patch") ? { patch: args } : JSON.parse(args);
