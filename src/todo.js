@@ -63,6 +63,16 @@ export class TodoList {
     return item;
   }
 
+  rename(id, title) {
+    const item = this.find(id);
+    const trimmed = String(title ?? '').trim();
+    if (!trimmed) {
+      throw new Error('Title must not be empty.');
+    }
+    item.title = trimmed;
+    return item;
+  }
+
   remove(id) {
     const index = this.items.findIndex(i => i.id === id);
     if (index === -1) {

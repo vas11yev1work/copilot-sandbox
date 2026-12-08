@@ -21,7 +21,7 @@ watch(() => todos.items, items => saveItems(items), { deep: true });
     <h1>TODO</h1>
     <TodoForm @add="todos.add($event)" />
     <ul class="list">
-      <TodoItem v-for="item in visible" :key="item.id" :item="item" @toggle="todos.toggle($event)" @remove="todos.remove($event)" />
+      <TodoItem v-for="item in visible" :key="item.id" :item="item" @toggle="todos.toggle($event)" @remove="todos.remove($event)" @rename="(id, title) => todos.rename(id, title)" />
     </ul>
     <p v-if="visible.length === 0" class="empty">Nothing here.</p>
     <footer class="footer">

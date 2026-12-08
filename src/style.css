@@ -9,7 +9,9 @@ button { padding: 8px 14px; font: inherit; border: 1px solid #ccd; border-radius
 .form button { background: #2f6fed; border-color: #2f6fed; color: #fff; }
 .list { list-style: none; margin: 16px 0 0; padding: 0; }
 .item { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid #eef; }
+.item-content { display: flex; flex: 1; min-width: 0; flex-wrap: wrap; gap: 10px; align-items: center; }
 .item label { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.item .edit-title { min-width: 0; flex: 1; padding: 6px; font: inherit; }
 .item.done span { text-decoration: line-through; color: #8a90a0; }
 .item time { color: #5d6574; font-size: 14px; }
 .item.overdue time { color: #a33; font-weight: 600; }
