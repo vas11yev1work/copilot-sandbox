@@ -32,6 +32,16 @@ export class TodoList {
     return this.items.splice(index, 1)[0];
   }
 
+  clearCompleted() {
+    const removed = [];
+    for (let index = this.items.length - 1; index >= 0; index--) {
+      if (this.items[index].done) {
+        removed.push(this.items.splice(index, 1)[0]);
+      }
+    }
+    return removed.reverse();
+  }
+
   find(id) {
     const item = this.items.find(i => i.id === id);
     if (!item) {

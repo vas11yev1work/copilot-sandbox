@@ -34,6 +34,29 @@ test('updates the remaining count when a task is unticked', async () => {
   expect(wrapper.get('[data-test="remaining"]').text()).toBe('2 items left');
 });
 
+test('hides the clear-completed button when there are no completed tasks', () => {
+  saveItems([{ id: 1, title: 'open task', done: false }]);
+  const wrapper = mount(App);
+
+  expect(wrapper.find('[data-test="clear-completed"]').exists()).toBe(false);
+});
+
+test('clears completed tasks across filters and preserves open tasks', async () => {
+  saveItems([
+    { id: 1, title: 'open task', done: false },
+    { id: 2, title: 'completed one', done: true },
+    { id: 3, title: 'completed two', done: true },
+  ]);
+  const wrapper = mount(App);
+  const filterButtons = wrapper.findAll('footer nav button');
+  await filterButtons.find(button => button.text() === 'open').trigger('click');
+  await wrapper.get('[data-test="clear-completed"]').trigger('click');
+
+  expect(wrapper.findAll('li').map(li => li.text())).toEqual([expect.stringContaining('open task')]);
+  await filterButtons.find(button => button.text() === 'done').trigger('click');
+  expect(wrapper.findAll('li')).toHaveLength(0);
+});
+
 test.each([
   ['one', '1 item left'],
   ['three', '2 items left'],

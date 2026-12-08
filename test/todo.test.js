@@ -26,6 +26,41 @@ describe('TodoList', () => {
     expect(list.add('c').id).toBe(3);
   });
 
+  test('clearCompleted removes completed tasks and preserves open tasks and ids', () => {
+    const list = new TodoList();
+    const openOne = list.add('open one');
+    const completedOne = list.add('completed one');
+    const openTwo = list.add('open two');
+    const completedTwo = list.add('completed two');
+    list.toggle(completedOne.id);
+    list.toggle(completedTwo.id);
+
+    expect(list.clearCompleted()).toEqual([completedOne, completedTwo]);
+    expect(list.items).toEqual([openOne, openTwo]);
+    expect(list.items[0]).toBe(openOne);
+    expect(list.items[1]).toBe(openTwo);
+    expect(list.add('another open task').id).toBe(5);
+  });
+
+  test('clearCompleted returns an empty list when there are no completed tasks', () => {
+    const list = new TodoList();
+    const openTask = list.add('open task');
+
+    expect(list.clearCompleted()).toEqual([]);
+    expect(list.items).toEqual([openTask]);
+  });
+
+  test('clearCompleted removes and returns every task when all are completed', () => {
+    const list = new TodoList();
+    const first = list.add('first');
+    const second = list.add('second');
+    list.toggle(first.id);
+    list.toggle(second.id);
+
+    expect(list.clearCompleted()).toEqual([first, second]);
+    expect(list.items).toEqual([]);
+  });
+
   test('list filters by status', () => {
     const list = new TodoList();
     list.add('open one');
