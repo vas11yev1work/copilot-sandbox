@@ -48,6 +48,6 @@ export class TodoList {
 
   /** Number of tasks still to do, shown as "N items left" in the footer. */
   remaining() {
-    return this.items.length;
+    return this.items.filter(item => !item.done).length;
   }
 }

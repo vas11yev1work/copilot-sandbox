@@ -33,4 +33,13 @@ describe('TodoList', () => {
     list.toggle(2);
     expect(list.list({ status: 'open' }).map(i => i.title)).toEqual(['open one']);
   });
+
+  test('remaining counts only open tasks', () => {
+    const list = new TodoList();
+    list.add('open one');
+    list.add('closed one');
+    list.add('open two');
+    list.toggle(2);
+    expect(list.remaining()).toBe(2);
+  });
 });

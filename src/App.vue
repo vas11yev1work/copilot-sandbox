@@ -24,7 +24,7 @@ watch(() => todos.items, items => saveItems(items), { deep: true });
     </ul>
     <p v-if="visible.length === 0" class="empty">Nothing here.</p>
     <footer class="footer">
-      <span data-test="remaining">{{ todos.remaining() }} items left</span>
+      <span data-test="remaining">{{ todos.remaining() }} {{ todos.remaining() === 1 ? 'item' : 'items' }} left</span>
       <nav>
         <button v-for="f in FILTERS" :key="f" :class="{ active: filter === f }" @click="filter = f">{{ f }}</button>
       </nav>
