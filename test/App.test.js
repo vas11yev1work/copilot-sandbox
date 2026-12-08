@@ -1,9 +1,10 @@
-import { beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import App from '../src/App.vue';
 import { saveItems } from '../src/storage.js';
 
 beforeEach(() => localStorage.clear());
+afterEach(() => vi.useRealTimers());
 
 test('adds a task from the form', async () => {
   const wrapper = mount(App);
@@ -76,4 +77,60 @@ test('uses the singular label when one task is left', () => {
   saveItems([{ id: 1, title: 'one', done: false }]);
   const wrapper = mount(App);
   expect(wrapper.get('[data-test="remaining"]').text()).toBe('1 item left');
+});
+
+test('adds, displays and persists a due date and resets the form', async () => {
+  const wrapper = mount(App);
+  await wrapper.get('input[aria-label="New task"]').setValue('Buy milk');
+  await wrapper.get('input[type="date"]').setValue('2026-12-20');
+  await wrapper.get('form').trigger('submit');
+
+  expect(wrapper.get('li').text()).toContain('due 20 Dec');
+  expect(wrapper.get('input[type="date"]').element.value).toBe('');
+  expect(JSON.parse(localStorage.getItem('copilot-sandbox.todos'))[0].dueDate).toBe('2026-12-20');
+});
+
+test('shows overdue text only for open tasks before today', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 20, 12));
+  saveItems([
+    { id: 1, title: 'past', done: false, dueDate: '2026-12-19' },
+    { id: 2, title: 'today', done: false, dueDate: '2026-12-20' },
+    { id: 3, title: 'completed', done: true, dueDate: '2026-12-18' },
+  ]);
+  const wrapper = mount(App);
+  const past = wrapper.findAll('li').find(li => li.text().includes('past'));
+  expect(past.classes()).toContain('overdue');
+  expect(past.text()).toContain('overdue');
+  expect(wrapper.findAll('li.overdue')).toHaveLength(1);
+  await past.get('input[type="checkbox"]').setValue(true);
+  expect(wrapper.findAll('li.overdue')).toHaveLength(0);
+});
+
+test('renders legacy and malformed stored dates without errors', () => {
+  saveItems([
+    { id: 1, title: 'legacy', done: false },
+    { id: 2, title: 'bad date', done: false, dueDate: '2026-02-30' },
+  ]);
+  const wrapper = mount(App);
+  expect(wrapper.findAll('li').map(li => li.text())).toEqual([
+    expect.stringContaining('legacy'), expect.stringContaining('bad date'),
+  ]);
+  expect(wrapper.find('time').exists()).toBe(false);
+});
+
+test('sorts dates in each filter', async () => {
+  saveItems([
+    { id: 1, title: 'open late', done: false, dueDate: '2026-12-20' },
+    { id: 2, title: 'done late', done: true, dueDate: '2026-12-21' },
+    { id: 3, title: 'open early', done: false, dueDate: '2026-01-01' },
+    { id: 4, title: 'done early', done: true, dueDate: '2026-01-02' },
+  ]);
+  const wrapper = mount(App);
+  const titles = () => wrapper.findAll('li').map(li => li.get('label span').text());
+  expect(titles()).toEqual(['open early', 'done early', 'open late', 'done late']);
+  await wrapper.findAll('nav button').find(button => button.text() === 'open').trigger('click');
+  expect(titles()).toEqual(['open early', 'open late']);
+  await wrapper.findAll('nav button').find(button => button.text() === 'done').trigger('click');
+  expect(titles()).toEqual(['done early', 'done late']);
 });

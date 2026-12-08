@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { TodoList } from '../src/todo.js';
+import { TodoList, formatDueDate, isOverdue } from '../src/todo.js';
 
 describe('TodoList', () => {
   test('add creates an open task with a trimmed title', () => {
@@ -76,5 +76,55 @@ describe('TodoList', () => {
     list.add('open two');
     list.toggle(2);
     expect(list.remaining()).toBe(2);
+  });
+
+  test('add stores an optional valid due date', () => {
+    const list = new TodoList();
+    expect(list.add({ title: 'milk', dueDate: '2028-02-29' }).dueDate).toBe('2028-02-29');
+  });
+
+  test('add treats an empty due date as absent', () => {
+    expect(new TodoList().add({ title: 'milk', dueDate: '' }).dueDate).toBeUndefined();
+  });
+
+  test.each(['2027-02-29', '2026-04-31', '2026-1-01', '0000-01-01', 123])(
+    'add rejects an invalid due date %s',
+    dueDate => {
+      expect(() => new TodoList().add({ title: 'milk', dueDate })).toThrow(/date/i);
+    },
+  );
+
+  test('normalizes invalid stored dates without breaking legacy tasks', () => {
+    const list = new TodoList([
+      { id: 1, title: 'legacy', done: false },
+      { id: 2, title: 'invalid', done: false, dueDate: '2026-02-30' },
+      { id: 3, title: 'object', done: false, dueDate: {} },
+    ]);
+    expect(list.list().map(item => item.dueDate)).toEqual([undefined, undefined, undefined]);
+  });
+
+  test.each(['all', 'open', 'done'])('sorts %s tasks stably without changing stored order', status => {
+    const list = new TodoList([
+      { id: 1, title: 'undated', done: status === 'done' },
+      { id: 2, title: 'late', done: status === 'done', dueDate: '2026-12-20' },
+      { id: 3, title: 'early', done: status === 'done', dueDate: '2026-01-01' },
+      { id: 4, title: 'same date', done: status === 'done', dueDate: '2026-01-01' },
+      { id: 5, title: 'undated too', done: status === 'done' },
+    ]);
+    expect(list.list({ status }).map(item => item.id)).toEqual([3, 4, 2, 1, 5]);
+    expect(list.items.map(item => item.id)).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  test('formats calendar dates without shifting the day', () => {
+    expect(formatDueDate('2026-12-20')).toBe('20 Dec');
+  });
+
+  test('only open tasks with dates before the local today are overdue', () => {
+    const now = new Date(2026, 11, 20, 0, 30);
+    expect(isOverdue({ dueDate: '2026-12-19', done: false }, now)).toBe(true);
+    expect(isOverdue({ dueDate: '2026-12-20', done: false }, now)).toBe(false);
+    expect(isOverdue({ dueDate: '2026-12-21', done: false }, now)).toBe(false);
+    expect(isOverdue({ dueDate: '2026-12-19', done: true }, now)).toBe(false);
+    expect(isOverdue({ done: false }, now)).toBe(false);
   });
 });
