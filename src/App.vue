@@ -11,6 +11,7 @@ const todos = reactive(new TodoList(loadItems()));
 const filter = ref('all');
 
 const visible = computed(() => todos.list({ status: filter.value }));
+const hasCompleted = computed(() => todos.list({ status: 'done' }).length > 0);
 
 watch(() => todos.items, items => saveItems(items), { deep: true });
 </script>
@@ -25,6 +26,7 @@ watch(() => todos.items, items => saveItems(items), { deep: true });
     <p v-if="visible.length === 0" class="empty">Nothing here.</p>
     <footer class="footer">
       <span data-test="remaining">{{ todos.remaining() }} {{ todos.remaining() === 1 ? 'item' : 'items' }} left</span>
+      <button v-if="hasCompleted" type="button" data-test="clear-completed" @click="todos.clearCompleted()">Clear completed</button>
       <nav>
         <button v-for="f in FILTERS" :key="f" :class="{ active: filter === f }" @click="filter = f">{{ f }}</button>
       </nav>
