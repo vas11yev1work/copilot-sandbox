@@ -6,9 +6,9 @@ Use [Workers Static Assets](https://developers.cloudflare.com/workers/static-ass
 
 ## Build the app
 
-From the repository root, using Node.js 20 or newer, install dependencies and build:
+Use Node.js 20 or newer for this project. For Wrangler, use a Node.js release in Current, Active LTS, or Maintenance LTS status; see [Wrangler installation requirements](https://developers.cloudflare.com/workers/wrangler/install-and-update/).
 
-For Wrangler, use a Node.js release in Current, Active LTS, or Maintenance LTS status; see [Wrangler installation requirements](https://developers.cloudflare.com/workers/wrangler/install-and-update/).
+From the repository root, install dependencies and build:
 
 ```sh
 npm ci
