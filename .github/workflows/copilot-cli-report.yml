@@ -1,0 +1,66 @@
+# Practice block 4 (workflow A): Copilot CLI in GitHub Actions + GITHUB_TOKEN chaining.
+# Run it by hand: Actions -> "Copilot CLI report (A)" -> Run workflow.
+name: Copilot CLI report (A)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write        # push a branch + send repository_dispatch
+  pull-requests: write   # open a PR
+  issues: write          # create/add a label
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: cli-report-${{ github.run_id }}
+      GH_TOKEN: ${{ github.token }}   # GITHUB_TOKEN for all gh/git steps below
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Copilot CLI
+        run: npm install -g @github/copilot
+
+      # Step 1: the AGENT works here (programmatic mode, nobody to ask).
+      - name: Run Copilot CLI
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}  # fine-grained PAT with "Copilot Requests"
+        run: |
+          copilot -p "Run npm test. Then create docs/cli-report.md with a short summary of the result: number of test files, number of tests, passed or failed. Do not change any other files." \
+            --allow-tool='shell(npm test)' --allow-tool=write --no-ask-user
+          cat docs/cli-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Step 2: push a new branch with GITHUB_TOKEN -> expect NO push run of workflow C.
+      - name: Push branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add docs/cli-report.md
+          git commit -m "Add Copilot CLI test report"
+          git push origin "$BRANCH"
+
+      # Step 3: open a PR with GITHUB_TOKEN -> expect CI (pull_request) to wait for "Approve and run".
+      - name: Open PR
+        run: |
+          gh pr create --base main --head "$BRANCH" \
+            --title "Copilot CLI report (run ${{ github.run_id }})" \
+            --body "Opened by workflow A with GITHUB_TOKEN. Practice only: close without merging."
+
+      # Step 4: add a label with GITHUB_TOKEN -> expect NO 'labeled' run of workflow C.
+      - name: Add label
+        run: |
+          gh label create report --color 0E8A16 --force
+          gh pr edit "$BRANCH" --add-label report
+
+      # Step 5: repository_dispatch with GITHUB_TOKEN -> expect workflow C to RUN.
+      - name: Send repository_dispatch
+        run: gh api "repos/${{ github.repository }}/dispatches" -f event_type=report-ready
