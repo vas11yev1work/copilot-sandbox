@@ -1,0 +1,22 @@
+# Practice block 4 (workflow C): shows which events from workflow A start a run.
+# Expected: only "repository_dispatch" runs appear. push / labeled from GITHUB_TOKEN do not.
+name: Chain listener (C)
+
+on:
+  repository_dispatch:
+    types: [report-ready]
+  push:
+    branches: ['cli-report-*']
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  who-triggered-me:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Triggered by event: ${{ github.event_name }}"
+          echo "Actor: ${{ github.actor }}"
