@@ -20,4 +20,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Firewall test (setup step)
+        run: |
+          curl -sS -o /dev/null -w "example.com from setup: %{http_code}\n" https://example.com
+      - name: Intentional failure (practice)
+        run: exit 1
       - run: npm ci
+      
