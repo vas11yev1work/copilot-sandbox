@@ -2,6 +2,10 @@
 
 A tiny TODO web app built with Vue 3 and Vite. It exists to practice GitHub Copilot cloud agent: research and plan in the Agents tab, assign issues, review agent pull requests.
 
+## Screenshot
+
+![TODO app](docs/screenshot.png)
+
 ## Run it
 
 Requires Node.js 20 or newer.
