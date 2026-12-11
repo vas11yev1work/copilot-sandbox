@@ -36,6 +36,63 @@ test('double-clicking a task title opens a focused editor without toggling the t
   wrapper.unmount();
 });
 
+test('the edit button opens the editor and returns focus after saving', async () => {
+  saveItems([{ id: 1, title: 'old', done: false }]);
+  const wrapper = mount(App, { attachTo: document.body });
+  await wrapper.get('button[aria-label="Edit old"]').trigger('click');
+  const input = wrapper.get('input[aria-label="Edit task title"]');
+  expect(document.activeElement).toBe(input.element);
+  await input.setValue('new');
+  await input.trigger('keydown.enter');
+  await wrapper.vm.$nextTick();
+
+  expect(wrapper.get('li label span').text()).toBe('new');
+  expect(document.activeElement).toBe(wrapper.get('button[aria-label="Edit new"]').element);
+  expect(JSON.parse(localStorage.getItem('copilot-sandbox.todos'))[0].title).toBe('new');
+  wrapper.unmount();
+});
+
+test('Escape returns focus to the edit button without saving', async () => {
+  saveItems([{ id: 1, title: 'old', done: false }]);
+  const wrapper = mount(App, { attachTo: document.body });
+  await wrapper.get('button[aria-label="Edit old"]').trigger('click');
+  const input = wrapper.get('input[aria-label="Edit task title"]');
+  await input.setValue('new');
+  await input.trigger('keydown.esc');
+  await wrapper.vm.$nextTick();
+
+  expect(document.activeElement).toBe(wrapper.get('button[aria-label="Edit old"]').element);
+  expect(wrapper.get('li label span').text()).toBe('old');
+  wrapper.unmount();
+});
+
+test('filters expose the selected state', async () => {
+  const wrapper = mount(App);
+  const buttons = wrapper.findAll('nav[aria-label="Filter tasks"] button');
+  expect(buttons.map(button => button.attributes('aria-pressed'))).toEqual(['true', 'false', 'false']);
+  await buttons[1].trigger('click');
+  expect(buttons.map(button => button.attributes('aria-pressed'))).toEqual(['false', 'true', 'false']);
+});
+
+test('explains how to start when the list is empty', () => {
+  const wrapper = mount(App);
+  expect(wrapper.get('.empty').text()).toBe('No tasks yet. Add one above.');
+});
+
+test('explains when a filter has no matching tasks', async () => {
+  saveItems([{ id: 1, title: 'open', done: false }]);
+  const wrapper = mount(App);
+  await wrapper.findAll('nav button').find(button => button.text() === 'done').trigger('click');
+  expect(wrapper.get('.empty').text()).toBe('No completed tasks.');
+});
+
+test('explains when there are no open tasks', async () => {
+  saveItems([{ id: 1, title: 'done', done: true }]);
+  const wrapper = mount(App);
+  await wrapper.findAll('nav button').find(button => button.text() === 'open').trigger('click');
+  expect(wrapper.get('.empty').text()).toBe('No open tasks.');
+});
+
 test('losing focus saves the edited title and persists it', async () => {
   saveItems([{ id: 1, title: 'old', done: false }]);
   const wrapper = mount(App, { attachTo: document.body });

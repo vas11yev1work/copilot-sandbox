@@ -23,12 +23,14 @@ watch(() => todos.items, items => saveItems(items), { deep: true });
     <ul class="list">
       <TodoItem v-for="item in visible" :key="item.id" :item="item" @toggle="todos.toggle($event)" @remove="todos.remove($event)" @rename="(id, title) => todos.rename(id, title)" />
     </ul>
-    <p v-if="visible.length === 0" class="empty">Nothing here.</p>
+    <p v-if="visible.length === 0" class="empty">
+      {{ todos.items.length === 0 ? 'No tasks yet. Add one above.' : filter === 'open' ? 'No open tasks.' : 'No completed tasks.' }}
+    </p>
     <footer class="footer">
-      <span data-test="remaining">{{ todos.remaining() }} {{ todos.remaining() === 1 ? 'item' : 'items' }} left</span>
+      <span data-test="remaining" aria-live="polite">{{ todos.remaining() }} {{ todos.remaining() === 1 ? 'item' : 'items' }} left</span>
       <button v-if="hasCompleted" type="button" data-test="clear-completed" @click="todos.clearCompleted()">Clear completed</button>
-      <nav>
-        <button v-for="f in FILTERS" :key="f" :class="{ active: filter === f }" @click="filter = f">{{ f }}</button>
+      <nav aria-label="Filter tasks">
+        <button v-for="f in FILTERS" :key="f" type="button" :class="{ active: filter === f }" :aria-pressed="filter === f" @click="filter = f">{{ f }}</button>
       </nav>
     </footer>
   </main>

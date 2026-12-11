@@ -18,7 +18,7 @@ npm run build    # production build into dist/
 ```
 
 Tasks are kept in the browser's `localStorage`.
-Double-click a task title to edit it; press Enter to save or Escape to cancel. Empty titles are not saved.
+Use a task's Edit button or double-click its title to edit it; press Enter to save or Escape to cancel. Empty titles are not saved.
 
 For deployment, see the [Cloudflare Workers Static Assets guide](docs/deploy-cloudflare.md).
 

@@ -10,13 +10,22 @@ button { padding: 8px 14px; font: inherit; border: 1px solid #ccd; border-radius
 .list { list-style: none; margin: 16px 0 0; padding: 0; }
 .item { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid #eef; }
 .item-content { display: flex; flex: 1; min-width: 0; flex-wrap: wrap; gap: 10px; align-items: center; }
-.item label { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.item label { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-width: 0; }
+.item label span { overflow-wrap: anywhere; min-width: 0; }
 .item .edit-title { min-width: 0; flex: 1; padding: 6px; font: inherit; }
 .item.done span { text-decoration: line-through; color: #8a90a0; }
 .item time { color: #5d6574; font-size: 14px; }
 .item.overdue time { color: #a33; font-weight: 600; }
-.remove { border: 0; color: #a33; }
+.item-actions { display: flex; align-items: center; }
+.edit, .remove { border: 0; }
+.edit { color: #2f6fed; }
+.remove { color: #a33; }
 .empty { color: #8a90a0; }
-.footer { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 14px; }
+.footer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 14px; }
 .footer nav { display: flex; gap: 4px; }
 .footer button.active { border-color: #2f6fed; color: #2f6fed; }
+button:focus-visible, input:focus-visible { outline: 2px solid #2f6fed; outline-offset: 2px; }
+@media (max-width: 560px) {
+  .app { margin: 16px; padding: 16px; }
+  .form input:first-child { flex-basis: 100%; }
+}
