@@ -66,6 +66,13 @@ test('Escape returns focus to the edit button without saving', async () => {
   wrapper.unmount();
 });
 
+test('the checkbox keeps its accessible name while editing', async () => {
+  saveItems([{ id: 1, title: 'old', done: false }]);
+  const wrapper = mount(App);
+  await wrapper.get('button[aria-label="Edit old"]').trigger('click');
+  expect(wrapper.get('input[type="checkbox"]').attributes('aria-label')).toBe('old');
+});
+
 test('filters expose the selected state', async () => {
   const wrapper = mount(App);
   const buttons = wrapper.findAll('nav[aria-label="Filter tasks"] button');

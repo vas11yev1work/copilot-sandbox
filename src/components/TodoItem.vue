@@ -35,7 +35,7 @@ function saveTitle(restoreFocus = false) {
   <li class="item" :class="{ done: item.done, overdue: isOverdue(item) }">
     <div class="item-content">
       <label>
-        <input type="checkbox" :checked="item.done" @change="$emit('toggle', item.id)" />
+        <input type="checkbox" :checked="item.done" :aria-label="item.title" @change="$emit('toggle', item.id)" />
         <span v-if="!editing" @dblclick.prevent="startEditing">{{ item.title }}</span>
       </label>
       <input v-if="editing" ref="editInput" v-model="title" class="edit-title" aria-label="Edit task title"
