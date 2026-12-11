@@ -6,6 +6,11 @@ import { TodoList } from './todo.js';
 import { loadItems, saveItems } from './storage.js';
 
 const FILTERS = ['all', 'open', 'done'];
+const EMPTY_MESSAGES = {
+  all: 'No tasks yet. Add one above.',
+  open: 'No open tasks.',
+  done: 'No completed tasks.',
+};
 
 const todos = reactive(new TodoList(loadItems()));
 const filter = ref('all');
@@ -23,7 +28,7 @@ watch(() => todos.items, items => saveItems(items), { deep: true });
     <ul class="list">
       <TodoItem v-for="item in visible" :key="item.id" :item="item" @toggle="todos.toggle($event)" @remove="todos.remove($event)" @rename="(id, title) => todos.rename(id, title)" />
     </ul>
-    <p v-if="visible.length === 0" class="empty">Nothing here.</p>
+    <p v-if="visible.length === 0" class="empty" data-test="empty">{{ EMPTY_MESSAGES[filter] }}</p>
     <footer class="footer">
       <span data-test="remaining">{{ todos.remaining() }} {{ todos.remaining() === 1 ? 'item' : 'items' }} left</span>
       <button v-if="hasCompleted" type="button" data-test="clear-completed" @click="todos.clearCompleted()">Clear completed</button>

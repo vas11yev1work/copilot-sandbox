@@ -6,6 +6,32 @@ import { saveItems } from '../src/storage.js';
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.useRealTimers());
 
+test.each([
+  ['all', [], 'No tasks yet. Add one above.'],
+  ['open', [{ id: 1, title: 'completed task', done: true }], 'No open tasks.'],
+  ['done', [{ id: 1, title: 'open task', done: false }], 'No completed tasks.'],
+])('shows the empty message for the %s filter', async (filter, items, message) => {
+  saveItems(items);
+  const wrapper = mount(App);
+  await wrapper.findAll('nav button').find(button => button.text() === filter).trigger('click');
+
+  expect(wrapper.findAll('li')).toHaveLength(0);
+  expect(wrapper.get('[data-test="empty"].empty').text()).toBe(message);
+});
+
+test.each([
+  ['all', false],
+  ['open', false],
+  ['done', true],
+])('hides the empty message when the %s filter has a visible task', async (filter, done) => {
+  saveItems([{ id: 1, title: 'task', done }]);
+  const wrapper = mount(App);
+  await wrapper.findAll('nav button').find(button => button.text() === filter).trigger('click');
+
+  expect(wrapper.findAll('li')).toHaveLength(1);
+  expect(wrapper.find('.empty').exists()).toBe(false);
+});
+
 test('adds a task from the form', async () => {
   const wrapper = mount(App);
   await wrapper.find('input[aria-label="New task"]').setValue('Buy milk');
