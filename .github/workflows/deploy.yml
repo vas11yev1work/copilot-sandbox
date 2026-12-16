@@ -1,0 +1,16 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Fake deploy
+        run: |
+          echo "Deploying ${{ github.sha }} to production"
+          echo "Triggered by: ${{ github.actor }}"
