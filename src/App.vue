@@ -31,5 +31,6 @@ watch(() => todos.items, items => saveItems(items), { deep: true });
         <button v-for="f in FILTERS" :key="f" :class="{ active: filter === f }" @click="filter = f">{{ f }}</button>
       </nav>
     </footer>
+    <footer><small>TODO app v1.0</small></footer>
   </main>
 </template>

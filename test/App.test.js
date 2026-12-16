@@ -6,6 +6,11 @@ import { saveItems } from '../src/storage.js';
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.useRealTimers());
 
+test('shows the app version in a footer below the task controls', () => {
+  const wrapper = mount(App);
+  expect(wrapper.get('footer:last-of-type').text()).toBe('TODO app v1.0');
+});
+
 test('adds a task from the form', async () => {
   const wrapper = mount(App);
   await wrapper.find('input[aria-label="New task"]').setValue('Buy milk');
